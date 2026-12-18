@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Countdown Planner — امتحان · ازموینه</title>
+<meta name="description" content="Free offline exam countdown and study planner for Afghan students with saved exams and daily plan.">
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,Arial,sans-serif}body{background:#fff7ed;color:#3a2410;line-height:1.6}.wrap{max-width:860px;margin:auto;padding:22px}header{text-align:center;padding:34px 0 8px}h1{font-size:clamp(30px,6vw,46px)}h1 span{color:#ea580c}.sub{color:#7a5636;margin-top:8px}.panel{background:#fff;border:1px solid #f5ddc4;border-radius:20px;padding:26px;margin:20px 0;box-shadow:0 8px 24px rgba(150,80,10,.07)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{font-size:14px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #eec9a3;margin:6px 0 12px;font-size:16px}.btn{background:#ea580c;color:#fff;padding:12px 22px;border-radius:999px;border:0;cursor:pointer;font-weight:800}.btn.ghost{background:#fff;color:#c2410c;border:1px solid #f0b27a;padding:8px 14px}.exam{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#fffaf3;border:1px solid #f5ddc4;border-radius:16px;padding:18px;margin:12px 0}.days{font-size:34px;font-weight:900;color:#ea580c;text-align:center;min-width:96px}.days small{display:block;font-size:13px;color:#7a5636}.soon{color:#dc2626}.plan{background:#fff3e2;border-radius:12px;padding:14px;margin-top:10px}.note{background:#ffedd5;border-radius:14px;padding:16px;margin:20px 0}footer{text-align:center;color:#8a6a4a;padding:24px 0;font-size:14px}@media(max-width:620px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>⏳ Exam <span>Countdown Planner</span></h1><p class="sub">Add your exams and see how many days you have to study.<br>امتحان · ازموینه — Free, saved on your device, offline-friendly.</p></header>
+<section class="panel"><h2>➕ Add an exam</h2><form id="form" style="margin-top:14px"><div class="cols"><div><label>Subject · مضمون<input id="subject" required placeholder="e.g. Mathematics"></label></div><div><label>Exam date · تاریخ امتحان<input id="date" type="date" required></label></div><div><label>Chapters / topics to study<input id="topics" type="number" min="1" max="100" value="10"></label></div><div><label>Study minutes per day<select id="mins"><option>30</option><option selected>60</option><option>90</option><option>120</option></select></label></div></div><button class="btn" type="submit">Add exam · اضافه کنید</button></form></section>
+<section class="panel"><h2>📅 My exams</h2><div id="list"></div><p id="empty" style="color:#7a5636;margin-top:10px">No exams yet. Add your first exam above — for example, Mathematics in 14 days.</p></section>
+<section class="panel"><h2>🌟 Good study habits</h2><ul style="padding-left:20px;margin-top:10px"><li>Study a little every day — it is better than one long night.</li><li>Use the Pomodoro way: 25 minutes study, 5 minutes rest.</li><li>Test yourself with questions. Do not only read.</li><li>Sleep well the night before the exam. خواب خوب · ښه خوب</li><li>Start with the hardest subject when your mind is fresh.</li></ul></section>
+<div class="note"><strong>📴 Offline / low data:</strong> One small file. Your exams are saved in this browser on your device — no internet, no account, no payment. Save the file and open it any time.</div>
+<footer>Free for every student · برای همه شاگردان رایگان · د ټولو زده کوونکو لپاره وړیا · You can do it! شما می‌توانید! تاسو کولای شئ!</footer>
+</div>
+<script>
+let exams=[];try{exams=JSON.parse(localStorage.getItem('exams')||'[]')}catch(e){exams=[]}const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('exams',JSON.stringify(exams))}
+function daysLeft(date){const today=new Date();today.setHours(0,0,0,0);const d=new Date(date+'T00:00:00');return Math.round((d-today)/86400000)}
+function render(){exams.sort((a,b)=>a.date.localeCompare(b.date));$('empty').hidden=exams.length>0;$('list').innerHTML=exams.map((e,i)=>{const d=daysLeft(e.date);const perDay=d>0?Math.ceil(e.topics/Math.max(1,d)):e.topics;const msg=d<0?'This exam date has passed.':d===0?'🎉 Exam is TODAY. Good luck! موفق باشید!':d===1?'Exam is tomorrow! Light revision and good sleep.':'Study about '+perDay+' topic(s) per day, '+e.mins+' minutes a day, and you will finish in time.';return '<div class="exam"><div><strong style="font-size:20px">'+e.subject.replace(/</g,'&lt;')+'</strong><br><span style="color:#7a5636">'+e.date+' · '+e.topics+' topics · '+e.mins+' min/day</span><div class="plan">'+msg+'</div></div><div class="days '+(d<=3&&d>=0?'soon':'')+'">'+(d>=0?d:'—')+'<small>days left · روز</small></div><button class="btn ghost" data-del="'+i+'">Delete</button></div>'}).join('');document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{exams.splice(+b.dataset.del,1);save();render()})}
+$('form').onsubmit=e=>{e.preventDefault();exams.push({subject:$('subject').value.trim(),date:$('date').value,topics:+$('topics').value||10,mins:+$('mins').value});save();render();e.target.reset();$('topics').value=10};
+if(!exams.length){const d=new Date(Date.now()+14*86400000);exams=[{subject:'Mathematics (example)',date:d.toISOString().slice(0,10),topics:10,mins:60}]}render();
+</script>
+</body>
+</html>
